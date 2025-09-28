@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="003-add-ranking-system" author="your_name">
+        <comment>Updates the rank column to a string-based enum and backfills existing data.</comment>
+
+        <!-- 1. Modifier le type de la colonne de INTEGER vers VARCHAR -->
+        <modifyDataType tableName="book"
+                        columnName="rank"
+                        newDataType="VARCHAR(20)"/>
+
+        <!-- 2. Mettre à jour toutes les lignes existantes en appliquant la nouvelle logique de ranking.
+             Nous utilisons du SQL brut ici car la logique CASE est complexe pour les balises Liquibase standards.
+             Ce SQL est compatible avec H2 et PostgreSQL. -->
+        <sql>
+            UPDATE book SET rank =
+                                CASE
+                                    WHEN total_likes >= 100000 THEN 'GOLD'
+                                    WHEN total_likes >= 10000 THEN 'SILVER'
+                                    ELSE 'BRONZE'
+                                    END;
+        </sql>
+
+        <!-- 3. Ajouter une contrainte de valeur par défaut pour les nouvelles insertions -->
+        <addDefaultValue tableName="book"
+                         columnName="rank"
+                         defaultValue="BRONZE"/>
+
+    </changeSet>
+
+</databaseChangeLog>

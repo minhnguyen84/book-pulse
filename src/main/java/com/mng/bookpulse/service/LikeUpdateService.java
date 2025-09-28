@@ -25,26 +25,22 @@ public class LikeUpdateService {
         String authorName = likeEvent.getAuthorName();
         String platformName = likeEvent.getPlatformName();
 
-        // Trouver le livre par son nom et son auteur
+        // 1. Trouver le livre pour obtenir son ID et valider son existence
         Book book = bookRepository.findByNameAndAuthor(bookName, authorName)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Book not found for name: '" + bookName + "' by author: '" + authorName + "'. " +
-                                "Please add the book via the API before processing likes for it."));
+                        "Book not found for name: '" + bookName + "' by author: '" + authorName + "'."));
 
-        // Mettre à jour le total_likes du livre
-        book.setTotalLikes(book.getTotalLikes() + 1);
-        bookRepository.save(book);
+        // 2. Appeler la méthode atomique pour mettre à jour les likes ET le rang
+        bookRepository.incrementLikesAndUpdateRank(book.getId());
 
-        // Mettre à jour les likes par plateforme
+        // 3. Mettre à jour les likes par plateforme (logique inchangée)
         BookPlatformLikes platformLikes = bookPlatformLikesRepository
-                .findByBookIdAndPlatformName(book.getId(), platformName) // Utilise l'ID du livre trouvé
+                .findByBookIdAndPlatformName(book.getId(), platformName)
                 .orElseGet(() -> {
-                    // Si aucune entrée n'existe pour cette plateforme pour ce livre, en créer une nouvelle
                     BookPlatformLikes newPlatformLikes = new BookPlatformLikes();
                     newPlatformLikes.setBook(book);
                     newPlatformLikes.setPlatformName(platformName);
-                    newPlatformLikes.setLikesCount(0L); // Initialiser à 0 avant d'incrémenter
-                    return newPlatformLikes;
+                    return newPlatformLikes; // Le compteur sera incrémenté ci-dessous
                 });
 
         platformLikes.setLikesCount(platformLikes.getLikesCount() + 1);

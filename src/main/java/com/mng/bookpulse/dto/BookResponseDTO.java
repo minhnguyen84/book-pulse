@@ -10,7 +10,7 @@ public class BookResponseDTO {
     private String description;
     private String type;
     private Long totalLikes;
-    private Integer rank;
+    private Rank rank;
     private String author;
     private List<BookPlatformLikesDTO> platformLikes;
 }

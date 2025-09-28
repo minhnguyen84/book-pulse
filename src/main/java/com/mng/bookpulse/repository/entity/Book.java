@@ -1,5 +1,6 @@
 package com.mng.bookpulse.repository.entity;
 
+import com.mng.bookpulse.dto.Rank;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -31,8 +32,9 @@ public class Book {
     @Column(name = "total_likes", nullable = false)
     private Long totalLikes = 0L;
 
-    @Column(nullable = false)
-    private Integer rank = 0;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Rank rank = Rank.BRONZE;
 
     @Column(nullable = false)
     private String author;
